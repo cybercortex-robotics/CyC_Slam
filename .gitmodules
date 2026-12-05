@@ -2,3 +2,7 @@
 	path = CyC_inference
 	url = https://github.com/cybercortex-robotics/CyC_inference.git
 	branch = main
+[submodule "CyC_Sensors"]
+	path = CyC_Sensors
+	url = https://github.com/cybercortex-robotics/CyC_Sensors.git
+	branch = main

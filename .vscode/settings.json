@@ -1,0 +1,24 @@
+{
+    "cmake.buildType": "Release",
+    "cmake.configureSettings": {
+        "CMAKE_BUILD_TYPE": "Release",
+        "Build_App_CycCore": "TRUE",
+        "Build_Filter_HW_Imu": "TRUE",
+        "Build_Filter_HW_RgbdCamera": "TRUE",
+        "Build_Robot_RealSense": "TRUE",
+    },
+    "cmake.buildDirectory": "${workspaceFolder}/build",
+    "cmake.generator": "Unix Makefiles",
+    "explorer.autoReveal": false,
+    "cmake.buildOnOpen": false,
+    "cmake.configureOnOpen": false,
+    "cmake.configureOnEdit": false,
+    "cmake.parallelJobs": 6,
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+    "[conf]": {
+        "editor.tabSize": 4,
+        "editor.insertSpaces": true
+    },
+    "chat.fontSize": 18,
+    "github.copilot.enable": { "*": false }
+}

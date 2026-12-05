@@ -1,0 +1,2 @@
+// Forwards <eigen3/Eigen/StdVector> to the Eigen this project is compiled with (see CycBaselines.cmake, cyc_baselines_eigen).
+#include <Eigen/StdVector>

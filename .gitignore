@@ -1,0 +1,6 @@
+# Binaries (bin/ is where the release tarball is unpacked) and local builds
+build/
+bin/
+lib/
+__pycache__/
+*.pyc
