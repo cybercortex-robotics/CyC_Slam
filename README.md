@@ -1,10 +1,14 @@
-# CyC_GraphSense
+# ThreadSLAM
 
-GraphSense is a visual-inertial SLAM method from CyberCortex Robotics. It takes RGB-D images and IMU data. It runs as a filter in the [CyberCortex.AI](https://github.com/cybercortex-robotics/CyC_inference) inference engine.
+ThreadSLAM is a visual-inertial SLAM method from CyberCortex Robotics. It takes RGB-D images and IMU data. It runs as a filter in the [CyberCortex.AI](https://github.com/cybercortex-robotics/CyC_inference) inference engine.
+
+ThreadSLAM tracks image points by optical flow. Each point keeps one identity, its *thread*, from a short-lived track to a point of the persistent map, so tracking the map needs no descriptor matching in every frame. The body state is estimated in a sliding-window factor graph, and the persistent keyframe map is used for relocalization and loop closure.
+
+ThreadSLAM is the state estimation and mapping module of GraphSense, the CyberCortex Robotics sensing system, which also covers object detection, segmentation and environment modelling.
 
 This repository holds:
 
-- the build setup that downloads the prebuilt GraphSense filter, the CyberCortex.AI runtime (`App_CycCore`) and the visualization filters from this repository's [GitHub releases](https://github.com/cybercortex-robotics/CyC_GraphSense/releases);
+- the build setup that downloads the prebuilt ThreadSLAM filter, the CyberCortex.AI runtime (`App_CycCore`) and the visualization filters from this repository's [GitHub releases](https://github.com/cybercortex-robotics/ThreadSlam/releases);
 - the camera and IMU filters, built from source from the [CyC_Sensors](https://github.com/cybercortex-robotics/CyC_Sensors) submodule;
 - the baseline SLAM / VIO methods used in the evaluation (ORB-SLAM3, OpenVINS, VINS-RGBD, RTAB-Map, OKVIS2), each wrapped as a CyberCortex.AI filter;
 - the datablock configurations (`etc/datablocks`), the sensor calibrations (`etc/calibration`) and the evaluation scripts (`tools/eval`).
@@ -18,8 +22,8 @@ This repository holds:
 ## Getting the code
 
 ```bash
-git clone --recursive https://github.com/cybercortex-robotics/CyC_GraphSense.git
-cd CyC_GraphSense
+git clone --recursive https://github.com/cybercortex-robotics/ThreadSlam.git
+cd ThreadSlam
 ```
 
 If you cloned without `--recursive`, run this to get the submodules:
@@ -30,14 +34,14 @@ git submodule update --init --recursive
 
 ## Building
 
-When you configure the project, CMake downloads the GraphSense release and unpacks it into `bin/`. You get `App_CycCore` and its libraries, plus the GraphSense and visualization filters in `bin/filters`. It does this once per release.
+When you configure the project, CMake downloads the ThreadSLAM release and unpacks it into `bin/`. You get `App_CycCore` and its libraries, plus the ThreadSLAM and visualization filters in `bin/filters`. It does this once per release.
 
-Next, choose which filters to build from source. GraphSense needs an RGB-D camera filter and an IMU filter. Open the project in `cmake-gui` with `build/` as the build folder and press **Configure**. Then tick:
+Next, choose which filters to build from source. ThreadSLAM needs an RGB-D camera filter and an IMU filter. Open the project in `cmake-gui` with `build/` as the build folder and press **Configure**. Then tick:
 
 - `Build_Filter_HW_RgbdCamera`
 - `Build_Filter_HW_Imu`
 
-![Selecting the RGB-D camera and IMU filters in cmake-gui](doc/figs/graphsense_cmake_gui.png)
+![Selecting the RGB-D camera and IMU filters in cmake-gui](doc/figs/cmake_gui.png)
 
 Press **Configure** again, then **Generate**, and build:
 
@@ -64,19 +68,19 @@ wget -O data/sub_tampa_02_ir_tiny.zip "https://zenodo.org/records/24863045/files
 unzip data/sub_tampa_02_ir_tiny.zip -d data/
 ```
 
-You should end up with the folder `data/sub_tampa_02_ir_tiny/`. `etc/datablocks/graphsense.conf` already points to it (`ReplayDB`).
+You should end up with the folder `data/sub_tampa_02_ir_tiny/`. `etc/datablocks/thread_slam.conf` already points to it (`ReplayDB`).
 
-## Running GraphSense
+## Running ThreadSLAM
 
 Run this from the repository root (the datablock's `BasePath` is `.`):
 
 ```bash
-./bin/App_CycCore etc/datablocks/graphsense.conf
+./bin/App_CycCore etc/datablocks/thread_slam.conf
 ```
 
-The camera and IMU filters replay the test sequence and feed it to the GraphSense filter. Its trajectory and map are shown in the visualization filters. Add `--no-viz` before the configuration file to run without the Qt plots. The log is written to `logs/slam_graphsense.log`.
+The camera and IMU filters replay the test sequence and feed it to the ThreadSLAM filter. Its trajectory and map are shown in the visualization filters. Add `--no-viz` before the configuration file to run without the Qt plots. The log is written to `logs/thread_slam.log`.
 
-The main GraphSense parameters are in `etc/datablocks/graphsense.conf`, under the `GraphSense_SLAM` filter:
+The main ThreadSLAM parameters are in `etc/datablocks/thread_slam.conf`, under the `ThreadSlam` filter:
 
 | Parameter      | Value in the example        | Meaning                                        |
 |----------------|-----------------------------|------------------------------------------------|
@@ -99,7 +103,7 @@ The baselines are optional. To build them, tick the matching options in `cmake-g
 | `Build_Filter_Vision_RtabMap`  | RTAB-Map  | [introlab/rtabmap](https://github.com/introlab/rtabmap)         | `0.24.2`        |
 | `Build_Filter_Vision_Okvis2`   | OKVIS2    | [ethz-mrl/okvis2](https://github.com/ethz-mrl/okvis2)           | pinned commit   |
 
-The upstream sources are not stored in this repository. CMake downloads each one at configure time, at the revision listed above, and builds it into the filter. Each baseline replaces the GraphSense filter in a datablock of its own, keeping the same filter ID and output, so the camera, IMU and visualization filters work unchanged:
+The upstream sources are not stored in this repository. CMake downloads each one at configure time, at the revision listed above, and builds it into the filter. Each baseline replaces the ThreadSLAM filter in a datablock of its own, keeping the same filter ID and output, so the camera, IMU and visualization filters work unchanged:
 
 ```bash
 ./bin/App_CycCore etc/datablocks/orbslam3.conf
@@ -109,13 +113,13 @@ The upstream sources are not stored in this repository. CMake downloads each one
 ./bin/App_CycCore etc/datablocks/okvis2.conf
 ```
 
-Before you run a baseline datablock, set its `ReplayDB` and the camera and IMU calibration paths to your sequence, as in `graphsense.conf`.
+Before you run a baseline datablock, set its `ReplayDB` and the camera and IMU calibration paths to your sequence, as in `thread_slam.conf`.
 
 The baselines are Linux only and are built for evaluation. ORB-SLAM3, OpenVINS and VINS-RGBD are licensed under GPLv3: a filter library built from them is covered by the GPL, so do not distribute it.
 
 ## Evaluation
 
-`tools/eval/run_eval.py` replays a set of sequences with GraphSense and each baseline, one run at a time, and writes the trajectories and timings to `logs/eval`. `tools/eval/check_eval.py` compares those trajectories with the ground truth and reports ATE, RPE, scale and coverage. Both scripts need Python 3 with `libconf`, `numpy` and `scipy`. Run either one with `--help` to see its options.
+`tools/eval/run_eval.py` replays a set of sequences with ThreadSLAM and each baseline, one run at a time, and writes the trajectories and timings to `logs/eval`. `tools/eval/check_eval.py` compares those trajectories with the ground truth and reports ATE, RPE, scale and coverage. Each method is named after its datablock in `etc/datablocks`: `ThreadSlam` (`thread_slam.conf`), `orbslam3`, `openvins`, `vinsrgbd`, `rtabmap` and `okvis2`. Pass these names to `--methods` to run or compare only some of them. Both scripts need Python 3 with `libconf`, `numpy` and `scipy`. Run either one with `--help` to see its options.
 
 ## Repository layout
 

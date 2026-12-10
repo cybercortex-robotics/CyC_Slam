@@ -7,7 +7,7 @@
 # OpenVINS is GPLv3: this filter is for evaluation only and must not be distributed with the CyC libraries.
 #
 # System packages needed (Debian / Ubuntu): libboost-system-dev libboost-filesystem-dev libboost-thread-dev
-# libboost-date-time-dev, and Ceres as for Filter_Vision_GraphSense.
+# libboost-date-time-dev, and Ceres as for Filter_Vision_ThreadSlam.
 
 set(FILTER_NAME Filter_Vision_OpenVins)
 

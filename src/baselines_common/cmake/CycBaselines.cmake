@@ -209,7 +209,7 @@ endfunction()
 # ------------------------------------------------------------------------------------------------------------------
 # cyc_baselines_ceres(<target>)
 #
-# Ceres exactly as Filter_Vision_GraphSense uses it: the 3rdParty headers and libraries when they are there, the
+# Ceres exactly as Filter_Vision_ThreadSlam uses it: the 3rdParty headers and libraries when they are there, the
 # system installation otherwise, and the same list of libraries on the link line.
 # ------------------------------------------------------------------------------------------------------------------
 function(cyc_baselines_ceres _target)

@@ -3,7 +3,7 @@
 # Author: Sorin Mihai Grigorescu
 """
 Evaluates the trajectories written by run_eval.py against the ground truth and prints one table per sequence
-(GraphSense and every baseline), plus a summary over the sequences when there are several.
+(ThreadSLAM and every baseline), plus a summary over the sequences when there are several.
 
 Reads <out>/<dataset>/<method>_trajectory_<sequence>.txt, <method>_timing_<sequence>.csv and runs/<method>_<sequence>.json
 (default <out>: logs/eval), and the ground truth of each sequence in --data. Nothing is run or written (except --csv).
@@ -52,7 +52,7 @@ except ImportError:
 REPO = Path(__file__).resolve().parents[2]
 DEFAULT_DATA = Path("/home/sorin/data/evaluation/cyc")
 
-FIRST_METHOD = "graphsense"         # listed first; the others alphabetically
+FIRST_METHOD = "ThreadSlam"         # listed first; the others alphabetically
 COVER_GAP_S = 1.0                   # an estimate gap longer than this leaves the ground truth uncovered
 BLOCK_GAP_S = 1.0                   # RPE pairs do not span a gap of the matched poses longer than this
 SCALE_FLAG = (0.8, 1.25)            # Sim(3) scale outside this range: flagged

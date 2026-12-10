@@ -2,9 +2,11 @@
 # Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 # Author: Sorin Mihai Grigorescu
 """
-Runs GraphSense and the baseline SLAM filters on the converted evaluation sequences, one run at a time.
+Runs ThreadSLAM and the baseline SLAM filters on the converted evaluation sequences, one run at a time.
 
-For each (method, sequence) pair, etc/datablocks/slam_<method>.conf is copied with the sequence's paths
+A method is a datablock of etc/datablocks with one active SLAM filter, named after the datablock's file (orbslam3.conf:
+orbslam3), except where METHOD_KEYS renames it (thread_slam.conf: ThreadSlam).
+For each (method, sequence) pair, the method's datablock is copied with the sequence's paths
 (sequence.json -> cyc_conf) and per-sequence output files, then replayed with `App_CycCore --no-viz`.
 The core exits by itself at the end of the replay. Sequences without IMU (TUM RGB-D) run the rgbd modes,
 with the Imu filter off; the methods that need an IMU (OpenVINS, VINS-RGBD, OKVIS2) are skipped on them.
@@ -32,7 +34,7 @@ Run it with the CyberCortex.AI venv (needs libconf):
     python tools/eval/run_eval.py vcu_rvi                        # every method on every VCU-RVI sequence
     python tools/eval/run_eval.py tum_rgbd rover                 # several datasets
     python tools/eval/run_eval.py all                            # every dataset
-    python tools/eval/run_eval.py vcu_rvi --methods graphsense,orbslam3 --seqs 'lab-simple*'
+    python tools/eval/run_eval.py vcu_rvi --methods ThreadSlam,orbslam3 --seqs 'lab-simple*'
 """
 
 import argparse
@@ -63,7 +65,8 @@ DEFAULT_DATA = Path("/home/sorin/data/evaluation/cyc")
 CAMERA_TYPE = "CyC_RGBDCAMERA_FILTER_TYPE"
 IMU_TYPE = "CyC_IMU_FILTER_TYPE"
 VIZ_TYPE_PREFIX = "CyC_VIZ_"                                    # visualization filters: always off (runs use --no-viz)
-SLAM_TYPE_RE = re.compile(r"^CyC_VISUAL_SLAM\w*_FILTER_TYPE$")
+SLAM_TYPE_RE = re.compile(r"^CyC_(VISUAL|THREAD)_SLAM\w*_FILTER_TYPE$")
+METHOD_KEYS = {"thread_slam": "ThreadSlam"}                     # datablock file stem -> method key, where they differ
 IMU_ONLY_SLAM_TYPES = {"CyC_VISUAL_SLAM_OPENVINS_FILTER_TYPE", "CyC_VISUAL_SLAM_VINSRGBD_FILTER_TYPE",
                        "CyC_VISUAL_SLAM_OKVIS2_FILTER_TYPE"}
 NO_IMU_SLAM_TYPE = {"rgbd_imu": "rgbd", "mono_imu": "mono"}    # slam_type for a sequence without IMU
@@ -184,8 +187,8 @@ class Sequence:
 
 def discover_methods(conf_dir):
     methods, problems = {}, {}
-    for path in sorted(conf_dir.glob("slam_*.conf")):
-        name = path.stem[len("slam_"):]
+    for path in sorted(conf_dir.glob("*.conf")):
+        name = METHOD_KEYS.get(path.stem, path.stem)
         try:
             cfg = load_conf(path)
         except Exception as e:
@@ -541,7 +544,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("datasets", nargs="*", metavar="DATASET",
                     help="dataset folder(s) in --data, e.g. vcu_rvi tum_rgbd rover, or 'all' (none: list the datasets)")
-    ap.add_argument("--methods", help="comma list (default: every etc/datablocks/slam_<method>.conf with one SLAM filter)")
+    ap.add_argument("--methods", help="comma list, e.g. ThreadSlam,orbslam3 (default: every datablock in --confs with one SLAM filter)")
     ap.add_argument("--seqs", help="comma list of sequence names or patterns, e.g. 'lab-simple*,freiburg1_desk'")
     ap.add_argument("--order", choices=("seq", "method"), default="seq",
                     help="seq: all methods on a sequence, then the next one; method: one method on all sequences first")
@@ -553,7 +556,7 @@ def main():
     ap.add_argument("--timeout-margin", type=float, default=120.0, help="[s]")
     ap.add_argument("--shutdown-grace", type=float, default=60.0, help="time to exit after SIGINT before a kill [s]")
     ap.add_argument("--data", type=Path, default=DEFAULT_DATA, help=f"converted datablocks (default {DEFAULT_DATA})")
-    ap.add_argument("--confs", type=Path, default=REPO / "etc" / "datablocks", help="folder of the slam_*.conf templates")
+    ap.add_argument("--confs", type=Path, default=REPO / "etc" / "datablocks", help="folder of the method datablocks (*.conf)")
     ap.add_argument("--app", type=Path, default=REPO / "bin" / "App_CycCore")
     ap.add_argument("--out", type=Path, default=REPO / "logs" / "eval")
     args = ap.parse_args()
@@ -565,7 +568,8 @@ def main():
     wanted = split(args.methods)
     for name in wanted:
         if name not in methods:
-            sys.exit(f"method '{name}': " + problems.get(name, f"no {args.confs}/slam_{name}.conf"))
+            sys.exit(f"method '{name}': " + problems.get(name, f"no datablock for it in {args.confs} "
+                                                                f"(methods: {', '.join(sorted(methods)) or 'none'})"))
     methods = [methods[n] for n in wanted] if wanted else list(methods.values())
 
     seqs = discover_sequences(args.data)

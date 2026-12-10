@@ -1,12 +1,12 @@
 # Copyright (c) 2026 CyberCortex Robotics SRL. All rights reserved
 # Author: Sorin Mihai Grigorescu
 #
-# CyC_GraphSense: downloads the prebuilt CyberCortex.AI runtime (App_CycCore), the GraphSense filter and the
+# ThreadSlam: downloads the prebuilt CyberCortex.AI runtime (App_CycCore), the ThreadSLAM filter and the
 # visualization filters from this repository's GitHub release, and optionally builds the sensor filters (CyC_Sensors)
 # and the baseline filters (src/) used in the evaluation. Everything lands in bin/, filters in bin/filters.
 
 cmake_minimum_required(VERSION 3.14)
-project(CyC_GraphSense)
+project(ThreadSlam)
 set(CMAKE_CXX_STANDARD 17)
 
 ######## BUILD OPTIMIZATION ########
@@ -32,11 +32,11 @@ set(CyC_OPENCV_VERSION "4.9.0")
 # Define the CUDA Toolkit SDK version
 set(CyC_CUDA_VERSION "11.8")
 
-# GraphSense release the runtime and the filters are downloaded from. They are built from the CyC_inference commit
+# ThreadSlam release the runtime and the filters are downloaded from. They are built from the CyC_inference commit
 # this repository pins, whose headers the filters built here from source use: update the tag together with the
 # submodule.
-set(CyC_GRAPHSENSE_RELEASE "v0.2.0")
-set(CyC_GRAPHSENSE_URL "https://github.com/cybercortex-robotics/CyC_GraphSense/releases/download")
+set(CyC_THREADSLAM_RELEASE "v0.3.0")
+set(CyC_THREADSLAM_URL "https://github.com/cybercortex-robotics/ThreadSlam/releases/download")
 ######## !USER DEFINED VARIABLES ########
 
 if (NOT ANDROID)
@@ -45,7 +45,7 @@ if (NOT ANDROID)
     set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/lib)
 endif (NOT ANDROID)
 
-# CyberCortex inference engine. The runtime comes prebuilt with the GraphSense release (cyc_release below), so nothing
+# CyberCortex inference engine. The runtime comes prebuilt with the ThreadSlam release (cyc_release below), so nothing
 # here is built by default. The filters built here from source still use its headers, 3rdParty setup and
 # add_cyc_filter(), and link its libraries: those are then compiled into the build folder, never over the prebuilt
 # ones in bin/.
@@ -75,7 +75,7 @@ link_directories(${CyC_THIRD_PARTY_LIBRARY_DIRECTORIES})
 # ------------------------------------------------------------------------------------------------------------------
 # cyc_release(<package> <filter name>)
 #
-# Downloads the standalone <package>-<platform>.zip from the GraphSense release and installs its bin/ into
+# Downloads the standalone <package>-<platform>.zip from the ThreadSlam release and installs its bin/ into
 # bin/: the runtime (App_CycCore; on Linux also libCycCore, libCycToolkit and libqtplot), the filter and the filters
 # released with it in bin/filters, and the libraries they need. Its etc/ is not installed: this repository has its own.
 # App_CycCoreTwin is made as a copy of App_CycCore. Done once per release tag: a stamp file in bin records the
@@ -99,7 +99,7 @@ function(cyc_release _package _name)
         set(_platform "${_platform}-${_id}${_version}")
     endif()
     set(_asset "${_package}-${_platform}.zip")
-    set(_url "${CyC_GRAPHSENSE_URL}/${CyC_GRAPHSENSE_RELEASE}/${_asset}")
+    set(_url "${CyC_THREADSLAM_URL}/${CyC_THREADSLAM_RELEASE}/${_asset}")
     set(_bin_dir "${CMAKE_SOURCE_DIR}/bin")
     set(_app "App_CycCore${CMAKE_EXECUTABLE_SUFFIX}")
     set(_filter "${CyC_FILTERS_PATH}/${CMAKE_SHARED_LIBRARY_PREFIX}${_name}${CMAKE_SHARED_LIBRARY_SUFFIX}")
@@ -109,7 +109,7 @@ function(cyc_release _package _name)
         file(READ "${_stamp}" _installed)
         string(STRIP "${_installed}" _installed)
         if ("${_installed}" STREQUAL "${_url}")
-            message(STATUS "${_name}: release ${CyC_GRAPHSENSE_RELEASE} already installed")
+            message(STATUS "${_name}: release ${CyC_THREADSLAM_RELEASE} already installed")
             return()
         endif()
     endif()
@@ -145,15 +145,15 @@ function(cyc_release _package _name)
     file(REMOVE "${_bin_dir}/${CyC_FILTERS_PATH}/.${_name}.release")
     file(WRITE "${_stamp}" "${_url}\n")
     file(REMOVE_RECURSE "${_unpack_dir}")
-    message(STATUS "${_name}: release ${CyC_GRAPHSENSE_RELEASE} installed in ${_bin_dir}")
+    message(STATUS "${_name}: release ${CyC_THREADSLAM_RELEASE} installed in ${_bin_dir}")
 endfunction()
 
-# CyberCortex.AI runtime, GraphSense Slam and the visualization filters: prebuilt
+# CyberCortex.AI runtime, ThreadSLAM and the visualization filters: prebuilt
 if (NOT ANDROID)
-    cyc_release(CyC_GraphSense Filter_Vision_GraphSense)
+    cyc_release(ThreadSlam Filter_Vision_ThreadSlam)
 endif ()
 
-# Sensors (camera and IMU filters that feed GraphSense), when the CyC_Sensors submodule is checked out
+# Sensors (camera and IMU filters that feed ThreadSLAM), when the CyC_Sensors submodule is checked out
 if (EXISTS "${CMAKE_SOURCE_DIR}/CyC_Sensors/src/Filter_HW_RgbdCamera/CMakeLists.txt")
     add_subdirectory(CyC_Sensors/src/Robot_RealSense)
     add_cyc_filter(Filter_HW_RgbdCamera CyC_Sensors/src/Filter_HW_RgbdCamera)

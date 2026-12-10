@@ -172,7 +172,7 @@ bool CBaselineFilter::enable()
         return false;
     }
 
-    // As Filter_Vision_GraphSense: the filter exposes the camera model, without owning it
+    // As Filter_Vision_ThreadSlam: the filter exposes the camera model, without owning it
     this->m_pSensorModel = std::shared_ptr<CBaseSensorModel>(m_pInputFilterImage->getSensorModel(), [](CBaseSensorModel*) {});
 
     const CImuSensorModel* pImu = (m_pInputFilterImu != nullptr) ? dynamic_cast<CImuSensorModel*>(m_pInputFilterImu->getSensorModel()) : nullptr;
@@ -190,7 +190,7 @@ bool CBaselineFilter::enable()
         return false;
     }
 
-    // Initial body pose "x, y, z, roll, pitch, yaw" [m, rad], as for Filter_Vision_GraphSense
+    // Initial body pose "x, y, z, roll, pitch, yaw" [m, rad], as for Filter_Vision_ThreadSlam
     CPose init_pose;
     if (!cyc_baselines::param(params, "initial_pose").empty())
         init_pose.update(cyc_baselines::param(params, "initial_pose"));
@@ -359,7 +359,7 @@ void CBaselineFilter::loadFromDatastream(const std::string& _datastream_entry, c
     // The baselines are never replayed from a recording: they are run on the replayed camera and IMU
 }
 
-// Collects every IMU batch the IMU filter publishes. A thread of its own, as in Filter_Vision_GraphSense: the
+// Collects every IMU batch the IMU filter publishes. A thread of its own, as in Filter_Vision_ThreadSlam: the
 // batches keep coming while process() is busy with a frame.
 void CBaselineFilter::imu_thread()
 {

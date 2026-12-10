@@ -3,7 +3,7 @@
 
 // CyC filter shared by all the baseline (competing algorithm) filters. It reads the camera and IMU filters,
 // synchronizes them, hands them to the algorithm through cyc_baselines::IAdapter and publishes the result as a
-// CycStateNavigation (CyC_NAV), the output type of Filter_Vision_GraphSense. The algorithm itself lives behind the
+// CycStateNavigation (CyC_NAV), the output type of Filter_Vision_ThreadSlam. The algorithm itself lives behind the
 // adapter, in a translation unit that includes no CyC header.
 //
 // Each Filter_Vision_<Algorithm> library is this class + its adapter + the two exported functions of a CyC filter.

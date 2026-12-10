@@ -9,7 +9,7 @@
 # Upstream is a set of ROS packages. ROS is not needed here: the algorithm sources are compiled against the small
 # stand-in headers of src/ros_stub, and the two node files are replaced by the adapter (see CVinsRgbdAdapter.cpp).
 #
-# System packages needed (Debian / Ubuntu): libboost-dev (headers), and Ceres as for Filter_Vision_GraphSense.
+# System packages needed (Debian / Ubuntu): libboost-dev (headers), and Ceres as for Filter_Vision_ThreadSlam.
 
 set(FILTER_NAME Filter_Vision_VinsRgbd)
 
