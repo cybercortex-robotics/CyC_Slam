@@ -1,10 +1,10 @@
 # ThreadSLAM
 
-ThreadSLAM is a visual-inertial SLAM method from CyberCortex Robotics. It takes RGB-D images and IMU data. It runs as a filter in the [CyberCortex.AI](https://github.com/cybercortex-robotics/CyC_inference) inference engine.
+ThreadSLAM is a visual-inertial SLAM method from CyberCortex Robotics. It takes RGB-D images and IMU data. It runs as a filter in the [CyberCortex.AI](https://github.com/cybercortex-robotics/CyC_inference) operating system.
 
 ThreadSLAM tracks image points by optical flow. Each point keeps one identity, its *thread*, from a short-lived track to a point of the persistent map, so tracking the map needs no descriptor matching in every frame. The body state is estimated in a sliding-window factor graph, and the persistent keyframe map is used for relocalization and loop closure.
 
-ThreadSLAM is the state estimation and mapping module of GraphSense, the CyberCortex Robotics sensing system, which also covers object detection, segmentation and environment modelling.
+ThreadSLAM is the state estimation and mapping module of GraphSense, the CyberCortex Robotics sensing system, which also covers object detection, semantic segmentation and 3D environment modelling.
 
 This repository holds:
 
@@ -31,6 +31,10 @@ If you cloned without `--recursive`, run this to get the submodules:
 ```bash
 git submodule update --init --recursive
 ```
+
+## Running the binaries
+
+
 
 ## Building
 
