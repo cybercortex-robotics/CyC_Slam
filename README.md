@@ -1,6 +1,6 @@
 # ThreadSLAM
 
-ThreadSLAM is a visual-inertial SLAM method from CyberCortex Robotics. It takes RGB-D images and IMU data. It runs as a filter in the [CyberCortex.AI](https://github.com/cybercortex-robotics/CyC_inference) operating system.
+ThreadSLAM is a visual-inertial SLAM method from CyberCortex Robotics, based on RGB-D images and IMU data. It can also be run as a filter in the [CyberCortex.AI](https://github.com/cybercortex-robotics/CyC_inference) operating system.
 
 ThreadSLAM tracks image points by optical flow. Each point keeps one identity, its *thread*, from a short-lived track to a point of the persistent map, so tracking the map needs no descriptor matching in every frame. The body state is estimated in a sliding-window factor graph, and the persistent keyframe map is used for relocalization and loop closure.
 
@@ -34,7 +34,29 @@ git submodule update --init --recursive
 
 ## Running the binaries
 
+To run ThreadSLAM without building anything, download the standalone package from the [v0.3.0 release](https://github.com/cybercortex-robotics/ThreadSlam/releases/tag/v0.3.0). You don't need to clone this repository for it. The package holds `App_CycCore` and the ThreadSLAM, camera, IMU and visualization filters. It also holds the datablock `etc/datablocks/thread_slam.conf` and the calibrations and vocabulary it uses. It is built for Ubuntu 22.04 and runs only there.
 
+The package unpacks into a folder named `ThreadSlam`, so unzip it outside your clone of this repository:
+
+```bash
+wget https://github.com/cybercortex-robotics/ThreadSlam/releases/download/v0.3.0/ThreadSlam-linux-gcc-x64-ubuntu22.04.zip
+unzip ThreadSlam-linux-gcc-x64-ubuntu22.04.zip
+cd ThreadSlam
+```
+
+Ceres and librealsense come with the package. The other libraries it needs are installed with apt, and `BUILD_INFO.txt` lists them at the end, under `apt packages needed at run time`. This command installs them:
+
+```bash
+sudo apt install $(sed '1,/^apt packages needed at run time:/d' BUILD_INFO.txt)
+```
+
+Download the test sequence into `data/`, as described in [Test sequence](#test-sequence). Then run this from the `ThreadSlam` folder:
+
+```bash
+./bin/App_CycCore etc/datablocks/thread_slam.conf
+```
+
+The options, the log and the parameters are the same as in [Running ThreadSLAM](#running-threadslam).
 
 ## Building
 
